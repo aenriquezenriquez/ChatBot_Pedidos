@@ -1,0 +1,175 @@
+<mvc:View
+    xmlns:codeeditor="sap.ui.codeeditor"
+    xmlns:cards="sap.f.cards"
+    xmlns:f="sap.f"
+    controllerName="chatbot.controller.ChatBot"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    busyIndicatorDelay="0"
+>
+    <Page
+        id="page"
+        class="sapUiResponsiveContentPadding"
+    >
+        <headerContent>
+            <Title
+                id="appTitle"
+                text="{i18n>title}"
+                titleStyle="Auto"
+            />
+            <ToolbarSpacer id="headerSpacer"/>
+            <Image 
+                id="logo"
+                src="assets/deloitte.svg"
+                width="100px"
+                height="32px"
+                mode="InlineSvg"
+                class="sapUiTinyMargin"
+            />
+        </headerContent>
+
+        <f:Card
+            id="cardHistory"
+            class="sapUiMediumMarginBottom sapUiSmallMarginTop"
+            visible="{
+                path: 'chatHistory>/length',
+                formatter: '.hasHistory'
+            }"
+        >
+            <f:header>
+                <cards:Header title="Chat history" />
+            </f:header>
+            <f:content>
+                <VBox
+                    items="{chatHistory>/}"
+                    class="sapUiSmallMargin"
+                    justifyContent="SpaceAround"
+                >
+                    <items>
+                        <MessageStrip
+                            text="{chatHistory>text}"
+                            class="sapUiTinyMarginTop"
+                            colorScheme="4"
+                            colorSet="ColorSet2"
+                        />
+                    </items>
+                </VBox>
+            </f:content>
+        </f:Card>
+
+        <Input
+            id="chatInput"
+            width="100%"
+            showClearIcon="true"
+            enabled="true"
+            placeholder="Ask something..."
+            submit="onChatEnter"
+            class="sapUiMediumMarginBottom sapUiSmallMarginTop"
+        />
+
+        <f:Card
+            visible="{AIResponse>/hasData}"
+            class="sapUiMediumMarginBottom"
+        >
+            <f:header>
+                <cards:Header
+                    id="headerResultsID"
+                    title="Results"
+                    iconSrc="sap-icon://menu"
+                />
+            </f:header>
+            <f:content>
+                <Table
+                    columns="{resultColumns>/}"
+                    items="{AIResponse>/data}"
+                    inset="true"
+                    noDataText="There are no results. Please try again with another message"
+                >
+                    <columns>
+                        <Column width="auto" hAlign="Begin">
+                            <Label text="{resultColumns>}" />
+                        </Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem cells="{resultColumns>/}">
+                            <Text
+                                text="{= ${AIResponse>}[${resultColumns>}] }"
+                            />
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </f:content>
+        </f:Card>
+
+        <f:Card
+            id="cardQuery"
+            visible="{= !!${AIResponse>/query} }"
+            class="sapUiMediumMarginBottom"
+        >
+            <f:header>
+                <cards:Header
+                    title="Result query"
+                    iconSrc="sap-icon://chart-axis"
+                />
+            </f:header>
+            <f:content>
+                <codeeditor:CodeEditor
+                    id="codeEditorID"
+                    type="sql"
+                    class="sapUiSmallMargin"
+                    value="{AIResponse>/query}"
+                    editable="false"
+                    lineNumbers="true"
+                    syntaxHints="true"
+                    colorTheme="default"
+                    maxLines="300"
+                />
+            </f:content>
+        </f:Card>
+
+        <f:Card
+            id="cardErrors"
+            visible="{= ${AIResponse>/error/length} === 0 ? false : true }"
+            class="sapUiMediumMarginBottom"
+        >
+            <f:header>
+                <cards:Header
+                    id="headerErrorID"
+                    title="Errors"
+                    iconSrc="sap-icon://error"
+                    iconState="Error"
+                />
+            </f:header>
+            <f:content>
+                <List
+                    class="sapUiSmallMargin"
+                    items="{AIResponse>/error}"
+                >
+                    <items>
+                        <StandardListItem title="{AIResponse>}" wrapping="true"/>
+                    </items>
+                </List>
+            </f:content>
+        </f:Card>
+
+        <f:Card
+            id="cardExplanation"
+            visible="{= !!${AIResponse>/explanation} }"
+            class="sapUiMediumMarginBottom"
+        >
+            <f:header>
+                <cards:Header
+                    id="explanationHeaderID"
+                    title="Explanation"
+                    iconSrc="sap-icon://document-text"
+                />
+            </f:header>
+            <f:content>
+                <Text
+                    class="sapUiSmallMargin"
+                    text="{AIResponse>/explanation}"
+                />
+            </f:content>
+        </f:Card>
+    </Page>
+</mvc:View>

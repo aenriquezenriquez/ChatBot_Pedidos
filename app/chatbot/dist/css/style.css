@@ -1,0 +1,33 @@
+/* Cambiar estilo del header a fondo negro y letras blancas */
+#container-chatbot---ChatBot--page-intHeader-BarRight {
+    background-color: black !important;
+    height: 50px !important;
+}
+
+#container-chatbot---ChatBot--page-intHeader-BarRight * {
+    color: white !important;
+}
+
+.sapMInputBaseContentWrapper:not(.sapMInputBaseReadonlyWrapper):not(.sapMInputBaseContentWrapperState):not(.sapMInputBaseDisabledWrapper):active {
+    border:1px solid #43b02a !important
+}
+
+.sapMInputBaseContentWrapper:not(.sapMInputBaseReadonlyWrapper):not(.sapMInputBaseContentWrapperState):not(.sapMInputBaseDisabledWrapper):focus {
+    border:1px solid #43b02a !important
+}
+
+.sapMInputBaseInner:not(.sapMInputBaseReadonlyWrapper):not(.sapMInputBaseContentWrapperState):focus {
+    border:1px solid #43b02a !important
+}
+
+.sapMFocus.sapMInputBase .sapMInputBaseContentWrapper:not(.sapMInputBaseDisabledWrapper)::before {
+    border:1px solid #43b02a !important
+}
+
+.sapMInputBaseContentWrapper:not(.sapMInputBaseReadonlyWrapper):not(.sapMInputBaseContentWrapperState):not(.sapMInputBaseDisabledWrapper):hover {
+    border:1px solid #43b02a !important
+}
+
+.sapMInputBaseInner:not(.sapMInputBaseReadonlyWrapper):not(.sapMInputBaseContentWrapperState):hover {
+    border:1px solid #43b02a !important
+}

@@ -1,0 +1,172 @@
+<mvc:View xmlns:table="sap.ui.mdc.table" xmlns:core="sap.ui.core" xmlns:layout="sap.suite.ui.commons.networkgraph.layout" 
+    xmlns:n="sap.suite.ui.commons.networkgraph" 
+    xmlns:filterbar="sap.ui.comp.filterbar" 
+    controllerName="graphvisualize.controller.GraphVisualize"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    busyIndicatorDelay="0">
+    <Page id="page" title="{i18n>title}">
+        <filterbar:FilterBar 
+            id="filterBar"
+            search=".onGoPress"
+            advancedMode="true"
+            showClearOnFB="true"
+        >
+            <filterbar:filterGroupItems>
+                <filterbar:FilterGroupItem 
+                    id="filterSubject"
+                    name="subject"
+                    label="Subject"
+                    mandatory="true"
+                    groupName="triples"
+                    visibleInFilterBar="true"
+                >
+                    <filterbar:control>
+                        <Input
+                            id="inputSubject" 
+                            showValueHelp="true"
+                            suggestionItems="{/Subject}" 
+                            selectedKey="{filterModel>/subject}"
+                            showSuggestion="true"
+                            startSuggestion="0"
+                            showTableSuggestionValueHelp="true"
+                            showClearIcon="true"
+                        >
+                            <suggestionItems>
+                                <core:ListItem 
+                                    key="{value}"
+                                    text="{label}"
+                                />
+                            </suggestionItems>
+                        </Input>
+                    </filterbar:control>
+                </filterbar:FilterGroupItem>
+
+                <!-- <filterbar:FilterGroupItem  
+                    id="filterPredicate"
+                    name="predicate"
+                    label="Predicate"
+                    mandatory="true"
+                    groupName="triples"
+                    visibleInFilterBar="true"
+                >
+                    <filterbar:control>
+                        <Input 
+                            id="inputPredicate" 
+                            showValueHelp="true"
+                            suggestionItems="{predicatesModel>/}" 
+                            selectedKey="{filterModel>/predicate}" 
+                            enabled="{= !!${filterModel>/subject} }"
+                            showSuggestion="true"
+                            startSuggestion="0"
+                            showTableSuggestionValueHelp="true"
+                            showClearIcon="true"
+                        >
+                            <suggestionItems>
+                                <core:ListItem 
+                                    key="{predicatesModel>value}"
+                                    text="{predicatesModel>label}"
+                                />
+                            </suggestionItems>
+                        </Input>
+                    </filterbar:control>
+                </filterbar:FilterGroupItem>
+
+                <filterbar:FilterGroupItem
+                    id="filterObject" 
+                    name="object"
+                    label="Object"
+                    mandatory="true"
+                    groupName="triples"
+                    visibleInFilterBar="true"
+                >
+                    <filterbar:control>
+                        <Input 
+                            id="inputObject" 
+                            showValueHelp="true"
+                            suggestionItems="{objectsModel>/}" 
+                            selectedKey="{filterModel>/object}" 
+                            enabled="{= !!${filterModel>/subject} }"
+                            showSuggestion="true"
+                            startSuggestion="0"
+                            showTableSuggestionValueHelp="true"
+                            showClearIcon="true"
+                        >
+                            <suggestionItems>
+                                <core:ListItem
+                                    key="{objectsModel>value}"
+                                    text="{objectsModel>label}"
+                                />
+                            </suggestionItems>
+                        </Input>
+                    </filterbar:control>
+                </filterbar:FilterGroupItem> -->
+            </filterbar:filterGroupItems>
+            
+        </filterbar:FilterBar>
+        <content>
+            <n:Graph 
+                id="graph"
+                nodes="{graphModel>/nodes}"
+				lines="{graphModel>/lines}"
+                groups="{graphModel>/groups}"
+            >
+                <n:layoutData>
+                    <FlexItemData minWidth="75%" maxWidth="75%" />
+                </n:layoutData>
+
+                <n:layoutAlgorithm>
+                    <layout:ForceDirectedLayout 
+                        optimalDistanceConstant="0.26"
+                        maxIterations="{settings>/maxIterations}"
+                        maxTime="{settings>/maxTime}"
+                        initialTemperature="{settings>/initialTemperature}"
+                        coolDownStep="{settings>/coolDownStep}"
+                    />
+
+                </n:layoutAlgorithm>
+
+                <n:nodes>
+                    <n:Node
+                        height="{settings>/height}"
+                        key="{graphModel>key}"
+                        title="{graphModel>title}"
+                        icon="{graphModel>icon}"
+                        attributes="{path:'graphModel>attributes', templateShareable:true}"
+                        shape="{graphModel>shape}"
+                        status="{graphModel>status}"
+                        x="{graphModel>x}"
+                        y="{graphModel>y}"
+                        press=".onNodePress"
+                    >
+                        <!-- group="{graphModel>group}" -->
+                        <n:attributes>
+                            <n:ElementAttribute
+                                    label="{graphModel>label}"
+                                    value="{graphModel>value}"/>
+                        </n:attributes>
+                        <n:dragDropConfig>
+                            <table:DragDropConfig 
+                                enabled="true"
+
+                            />
+                        </n:dragDropConfig>
+                    </n:Node>
+                </n:nodes>
+
+                <n:lines>
+                    <n:Line
+                        from="{graphModel>from}"
+                        to="{graphModel>to}"
+                        labelName="{graphModel>labelName}"
+                        status="{graphModel>status}"
+                    />
+                </n:lines>
+
+                <n:groups>
+                    <n:Group key="{graphModel>key}" title="{graphModel>title}" />
+                </n:groups>
+            </n:Graph>
+        </content>
+    </Page>
+</mvc:View>

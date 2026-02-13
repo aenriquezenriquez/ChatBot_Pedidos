@@ -1,0 +1,70 @@
+{
+  "name": "POC_GraphVisualize",
+  "version": "1.0.0",
+  "description": "A simple CAP project.",
+  "dependencies": {
+    "@cap-js/hana": "^2",
+    "@sap-ai-sdk/orchestration": "^2.6.0",
+    "@sap-ai-sdk/prompt-registry": "^2.6.0",
+    "@sap/cds": "^9",
+    "@sap/hana-client": "^2.27.23",
+    "express": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/cds-typer": ">=0.1",
+    "@cap-js/cds-types": "^0.15.0",
+    "@cap-js/sqlite": "^2",
+    "@sap/cds-dk": "^9",
+    "@types/node": "^24.0.0",
+    "cds-plugin-ui5": "^0.13.0",
+    "mbt": "^1.2.29",
+    "rimraf": "^5.0.5",
+    "tsx": "^4",
+    "typescript": "^5"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch-chatbot": "cds watch --open chatbot/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "undeploy": "cf undeploy POC_GraphVisualize --delete-services --delete-service-keys --delete-service-brokers",
+    "build": "rimraf resources mta_archives && mbt build --mtar archive",
+    "deploy": "cf deploy mta_archives/archive.mtar --retries 1",
+    "watch-graphvisualize": "cds watch --open graphvisualize/index.html?sap-ui-xx-viewCache=false --livereload false"
+  },
+  "private": true,
+  "cds": {
+    "requires": {
+      "destinations": true
+    },
+    "auth": {
+      "kind": "xsuaa",
+      "[local]": {
+        "kind": "mocked",
+        "users": {
+          "alice": {
+            "password": "1234",
+            "roles": [
+              "RPM_ADMIN"
+            ]
+          }
+        }
+      },
+      "[hybrid]": {
+        "kind": "mocked",
+        "users": {
+          "alice": {
+            "password": "1234",
+            "roles": [
+              "RPM_ADMIN"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "imports": {
+    "#cds-models/*": "./@cds-models/*/index.js"
+  },
+  "workspaces": [
+    "app/*"
+  ]
+}
