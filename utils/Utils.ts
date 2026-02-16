@@ -11,3 +11,12 @@ export function isJsonString(str:string) {
     }
     return true;
 }
+
+/**
+ * Helper to transform URI to readable label
+ * @param uri 
+ * @returns 
+ */
+export function short(uri: string) {
+    return uri.split(/[\/#]/).pop();
+}

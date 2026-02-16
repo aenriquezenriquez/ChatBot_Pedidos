@@ -2,8 +2,7 @@ import cds from '@sap/cds'
 import {
 	OrchestrationClient,
 } from "@sap-ai-sdk/orchestration";
-import { isJsonString } from '../utils/Utils';
-import { PromptTemplateListResponse, PromptTemplatesApi } from '@sap-ai-sdk/prompt-registry';
+import { isJsonString, short } from '../utils/Utils';
 
 interface ModelReponse {
 	query: string | null;
@@ -23,9 +22,17 @@ interface ChatSession {
 	lastAccess: number;
 };
 
-const CHAT_TTL_MS = 10 * 60 * 1000; // 10 minutos
+interface OntologyCache {
+	timestamp: number;
+	content: string;
+	expirationTime: number;
+}
+
+const CHAT_TTL_MS = 40 * 60 * 1000; // 40 minutosº
+const A_DAY = 1000 * 60 * 60 * 24 // Un día entero
 const chatMemory = new Map<string, ChatSession>();
 const LOG = cds.log("logger");
+const ontologyCache = new Map<string, OntologyCache>();
 
 const orchestrationClient = new OrchestrationClient({
 	name: "Hospitent_prompt_Sonnet",
@@ -94,7 +101,7 @@ const ontologyInstancesQuery: string = `SELECT * FROM SPARQL_TABLE('
 	}
 	ORDER BY ?s
 ');`
-		
+
 
 
 /**
@@ -137,15 +144,10 @@ function cleanupExpiredSessions() {
  * @param query 
  * @returns 
  */
-async function getOntology(tx: any, query: string) {
-	try {
-		const result = await tx.run(query);
-		LOG.info("Query ejecutada y obtenidos un total de: " + result.length + " resultados");
-		return result;
-	} catch (error) {
-		LOG.error(error);
-		throw error;
-	}
+async function getOntology(tx: cds.Transaction, query: string) {
+	const result = await tx.run(query);
+	LOG.info("Query ejecutada y obtenidos un total de: " + result.length + " resultados");
+	return result;
 }
 
 /**
@@ -183,6 +185,52 @@ function replaceOntologyString(ontologyString: string): string {
 	return ontologyString;
 }
 
+/**
+ * Function to get cached ontology or make a new query to retrieve it
+ * @param tx 
+ * @param ontologyKey 
+ * @returns ontology stringified
+ */
+async function getCachedOntology(tx: cds.Transaction, ontologyKey: string): Promise<string> {
+	const cachedOntology = ontologyCache.get(ontologyKey);
+	const isOntologyExpired = Date.now() - (cachedOntology?.timestamp || 0) > (cachedOntology?.expirationTime || 0);
+
+	if (!cachedOntology || isOntologyExpired) {
+		LOG.info("Ejecutando query para: " + ontologyKey);
+		let ontology;
+		switch (ontologyKey) {
+			case "ontologyClasses":
+				ontology = await getOntology(tx, ontologyClassesQuery);
+				break;
+			case "ontologyProperties":
+				ontology = await getOntology(tx, ontologyDataPropertiesQuery);
+				break;
+			case "ontologyInstances":
+				ontology = await getOntology(tx, ontologyInstancesQuery);
+				break;
+			case "ontologyRelations":
+				ontology = await getOntology(tx, ontologyRelationsQuery);
+				break;
+		}
+
+		if (!ontology || !ontology.length) throw new Error("No ontology found");
+
+		let parsedOnt = stringify(ontology);
+		parsedOnt = replaceOntologyString(parsedOnt);
+
+		ontologyCache.set(ontologyKey, {
+			timestamp: Date.now(),
+			content: parsedOnt,
+			expirationTime: A_DAY
+		});
+
+		return parsedOnt;
+	} else {
+		LOG.info("Recuperando " + ontologyKey + " de la caché...");
+		return cachedOntology.content;
+	}
+}
+
 export class ChatService extends cds.ApplicationService {
 	async init() {
 		const db = await cds.connect.to('db');
@@ -205,25 +253,10 @@ export class ChatService extends cds.ApplicationService {
 
 				LOG.info("Ejecutando serie de queries para obtener la ontología");
 
-				LOG.info("Ejecutando query ontology classes");
-				const ontologyClasses = await getOntology(tx, ontologyClassesQuery);
-				let parsedOntologyClasses = stringify(ontologyClasses);
-				parsedOntologyClasses = replaceOntologyString(parsedOntologyClasses);
-
-				LOG.info("Ejecutando query ontology properties");
-				const ontologyDProperties = await getOntology(tx, ontologyDataPropertiesQuery);
-				let parsedOntologyDProperties = stringify(ontologyDProperties);
-				parsedOntologyDProperties = replaceOntologyString(parsedOntologyDProperties);
-			
-				LOG.info("Ejecutando query ontology relations");
-				const ontologyRelations = await getOntology(tx, ontologyRelationsQuery);
-				let parsedOntologyRelations = stringify(ontologyRelations);
-				parsedOntologyRelations = replaceOntologyString(parsedOntologyRelations);
-				
-				LOG.info("Ejecutando query ontology instances");
-				const ontologyInstances = await getOntology(tx, ontologyInstancesQuery);
-				let parsedOntologyInstances = stringify(ontologyInstances);
-				parsedOntologyInstances = replaceOntologyString(parsedOntologyInstances);
+				const ontologyClasses = await getCachedOntology(tx, "ontologyClasses");
+				const ontologyProperties = await getCachedOntology(tx, "ontologyProperties");
+				const ontologyRelations = await getCachedOntology(tx, "ontologyRelations");
+				const ontologyInstances = await getCachedOntology(tx, "ontologyInstances");
 
 				const session = getSession(sessionId);
 				session.messages.push({
@@ -236,27 +269,27 @@ export class ChatService extends cds.ApplicationService {
 					role: m.role,
 					content: m.content
 				}));
-				
+
 				LOG.info("Eviando pregunta al orquestador: " + messageContent);
 				const response = await orchestrationClient.chatCompletion({
 					placeholderValues: {
 						message: messageContent,
-						ontologyClasses: parsedOntologyClasses,
-						ontologyDProperties: parsedOntologyDProperties,
-						ontologyRelations: parsedOntologyRelations,
-						ontologyInstances: parsedOntologyInstances,
+						ontologyClasses,
+						ontologyDProperties: ontologyProperties,
+						ontologyRelations,
+						ontologyInstances
 					},
 					messages: [
 						{
 							role: "user",
-							content:  "Answer the question: {{?message}}"
+							content: "Answer the question: {{?message}}"
 						}
 					],
 					messagesHistory: llmMessages
 				});
 
 				const content = response.getContent();
-				if (!content) return "Ok";
+				if (!content) throw new Error("No content available for the selected query");
 
 				const cleaned = content.replace(/^```json\s*/i, '').replace(/\s*```$/, '');
 
@@ -274,11 +307,11 @@ export class ChatService extends cds.ApplicationService {
 					data: []
 				}
 
-				if(!isJsonString(cleaned)) {
+				if (!isJsonString(cleaned)) {
 					DTO.explanation = cleaned;
 					return DTO;
 				}
-				
+
 				const parsedResponse = JSON.parse(cleaned) as ModelReponse;
 				DTO.query = parsedResponse.query;
 				DTO.error = parsedResponse.error;
@@ -287,7 +320,7 @@ export class ChatService extends cds.ApplicationService {
 				if (parsedResponse.error && parsedResponse.error.length) {
 					return DTO;
 				}
-	
+
 				// Ejecución usando SPARQL_EXECUTE (HANA Knowledge Graph)
 				let result;
 				if (parsedResponse.query) {

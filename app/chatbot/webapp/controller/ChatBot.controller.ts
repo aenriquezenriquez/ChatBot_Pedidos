@@ -121,7 +121,7 @@ export default class ChatBot extends Controller {
             }
         } catch (error: any) {
             console.error(error);
-            MessageBox.error(error.cause);
+            MessageBox.error(error.toString());
         } finally {
             view?.setBusy(false);
         }
