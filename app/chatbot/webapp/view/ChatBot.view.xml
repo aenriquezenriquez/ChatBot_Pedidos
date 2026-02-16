@@ -96,7 +96,6 @@
 
                             <MessageStrip
                                 text="{i18n>aiAssistantMessageStrip}"
-                                type="Information"
                                 showIcon="true"
                                 class="sapUiSmallMarginTop"
                                 colorScheme="4"
@@ -145,11 +144,19 @@
                         <Table
                             id="resultsTableId"
                             columns="{resultColumns>/}"
-                            items="{AIResponse>/data}"
+                            items="{
+                                path: 'AIResponse>/data',
+                                templateShareable: false
+                            }"
                             inset="true"
                             noDataText="{i18n>resultsCardNoDataText}"
                             autoPopinMode="true"
                         >
+                            <infoToolbar>
+                                <OverflowToolbar design="Transparent">
+                                    <Text text="{= 'Total: ' + ${AIResponse>/data/length} }" visible="{AIResponse>/hasData}"/>
+                                </OverflowToolbar>
+                            </infoToolbar>
                             <columns>
                                 <Column
                                     width="auto"
