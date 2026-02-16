@@ -1,4 +1,5 @@
-<mvc:View xmlns:form="sap.ui.layout.form"
+<mvc:View
+    xmlns:form="sap.ui.layout.form"
     xmlns:codeeditor="sap.ui.codeeditor"
     xmlns:cards="sap.f.cards"
     xmlns:f="sap.f"
@@ -17,8 +18,8 @@
                 text="{i18n>title}"
                 titleStyle="Auto"
             />
-            <ToolbarSpacer id="headerSpacer"/>
-            <Image 
+            <ToolbarSpacer id="headerSpacer" />
+            <Image
                 id="logo"
                 src="assets/deloitte.svg"
                 width="100px"
@@ -29,32 +30,32 @@
         </headerContent>
 
         <content>
-            <VBox 
-                rowGap="30px" 
+            <VBox
+                rowGap="30px"
                 alignContent="SpaceAround"
                 class="sapUiSmallMarginTop"
             >
+
                 <f:Card
                     id="cardHistory"
-                    
                     visible="{
                         path: 'chatHistory>/length',
                         formatter: '.hasHistory'
                     }"
                 >
                     <f:header>
-                        <cards:Header title="Chat history" />
+                        <cards:Header title="{i18n>chatHistoryCardTitle}" />
                     </f:header>
                     <f:content>
                         <VBox
                             items="{chatHistory>/}"
                             class="sapUiSmallMargin"
                             justifyContent="SpaceAround"
+                            gap="15px"
                         >
                             <items>
                                 <MessageStrip
                                     text="{chatHistory>text}"
-                                    class="sapUiTinyMarginTop"
                                     colorScheme="4"
                                     colorSet="ColorSet2"
                                 />
@@ -63,51 +64,97 @@
                     </f:content>
                 </f:Card>
 
-                <f:Card >
+                <f:Card id="aiAssistantCardId">
+                    <f:header>
+                        <cards:Header
+                            id="aiAssistantCardHeaderId"
+                            iconSrc="sap-icon://ai"
+                            title="{i18n>aiAssistantCardTitle}"
+                        />
+                    </f:header>
+
                     <f:content>
                         <VBox
-                            class="sapUiSmallMargin"  
-                            width="100%" 
-                            rowGap="20px"
-                            direction="Column"
+                            id="aiAssistantCardVBoxId"
+                            width="100%"
+                            gap="10px"
+                            class="sapUiSmallMargin"
                         >
-                            <Text 
-                                width="100%"
-                                text="{welcomeMessage>/message}"
+                            <FormattedText
+                                htmlText="{welcomeMessage>/message}"
+                            />
+
+                            <List items="{welcomeMessage>/questionExamples}" mode="None" itemPress=".onPressQuestionExample">
+                                <items>
+                                    <StandardListItem
+                                        title="{welcomeMessage>title}"
+                                        icon="{welcomeMessage>icon}"
+                                        type="Active"
+                                    />
+                                </items>
+                            </List>
+
+                            <MessageStrip
+                                text="{i18n>aiAssistantMessageStrip}"
+                                type="Information"
+                                showIcon="true"
+                                class="sapUiSmallMarginTop"
+                                colorScheme="4"
+                                colorSet="ColorSet2"
+                            />
+
+                            <Text
+                                text="{i18n>aiAssistantCardText}"
+                                class="sapUiSmallMarginTop sapUiTinyMarginBottom"
                                 wrapping="true"
                             />
+
                             <Input
                                 id="chatInput"
                                 width="100%"
                                 showClearIcon="true"
                                 enabled="true"
-                                placeholder="Ask something..."
-                                submit="onChatEnter"
-                                
+                                placeholder="{i18n>inputPlaceHolder}"
+                                submit=".onChatEnter"
                             />
-                        </VBox>                
+                        </VBox>
                     </f:content>
                 </f:Card>
 
-                <f:Card
-                    visible="{AIResponse>/hasData}"
-                >
+
+                <!-- <Input
+                    id="chatInput"
+                    width="100%"
+                    showClearIcon="true"
+                    enabled="true"
+                    placeholder="Ask something..."
+                    submit="onChatEnter"
+                    
+                /> -->
+
+
+                <f:Card id="resultsCardId" visible="{AIResponse>/hasData}">
                     <f:header>
                         <cards:Header
                             id="headerResultsID"
-                            title="Results"
+                            title="{i18n>resultsCardTitle}"
                             iconSrc="sap-icon://menu"
                         />
                     </f:header>
                     <f:content>
                         <Table
+                            id="resultsTableId"
                             columns="{resultColumns>/}"
                             items="{AIResponse>/data}"
                             inset="true"
-                            noDataText="There are no results. Please try again with another message"
+                            noDataText="{i18n>resultsCardNoDataText}"
+                            autoPopinMode="true"
                         >
                             <columns>
-                                <Column width="auto" hAlign="Begin">
+                                <Column
+                                    width="auto"
+                                    hAlign="Begin"
+                                >
                                     <Label text="{resultColumns>}" />
                                 </Column>
                             </columns>
@@ -128,7 +175,8 @@
                 >
                     <f:header>
                         <cards:Header
-                            title="Result query"
+                            id="queryCardHeaderId"
+                            title="{i18n>queryCardTitle}"
                             iconSrc="sap-icon://chart-axis"
                         />
                     </f:header>
@@ -154,18 +202,23 @@
                     <f:header>
                         <cards:Header
                             id="headerErrorID"
-                            title="Errors"
+                            title="{i18n>errorsCardTitle}"
                             iconSrc="sap-icon://error"
                             iconState="Error"
                         />
                     </f:header>
                     <f:content>
                         <List
+                            id="errorsListId"
                             class="sapUiSmallMargin"
                             items="{AIResponse>/error}"
                         >
                             <items>
-                                <StandardListItem title="{AIResponse>}" wrapping="true"/>
+                                <StandardListItem
+                                    id="errorsItemId"
+                                    title="{AIResponse>}"
+                                    wrapping="true"
+                                />
                             </items>
                         </List>
                     </f:content>
@@ -178,7 +231,7 @@
                     <f:header>
                         <cards:Header
                             id="explanationHeaderID"
-                            title="Explanation"
+                            title="{i18n>expCardTitle}"
                             iconSrc="sap-icon://document-text"
                         />
                     </f:header>
@@ -193,4 +246,3 @@
         </content>
     </Page>
 </mvc:View>
- 

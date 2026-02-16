@@ -1,7 +1,12 @@
+import ResourceBundle from "sap/base/i18n/ResourceBundle";
 import Column from "sap/m/Column";
 import ColumnListItem from "sap/m/ColumnListItem";
 import { Input$SubmitEvent } from "sap/m/Input";
+import { ListBase$ItemPressEvent } from "sap/m/ListBase";
+import { ListItemBase$PressEvent } from "sap/m/ListItemBase";
 import MessageBox from "sap/m/MessageBox";
+import MessageToast from "sap/m/MessageToast";
+import StandardListItem from "sap/m/StandardListItem";
 import Table from "sap/m/Table";
 import Text from "sap/m/Text";
 import Controller from "sap/ui/core/mvc/Controller";
@@ -9,6 +14,7 @@ import JSONModel from "sap/ui/model/json/JSONModel";
 import Context from "sap/ui/model/odata/v4/Context";
 import ODataListBinding from "sap/ui/model/odata/v4/ODataListBinding";
 import ODataModel from "sap/ui/model/odata/v4/ODataModel";
+import ResourceModel from "sap/ui/model/resource/ResourceModel";
 
 interface Message {
     text: string;
@@ -30,6 +36,9 @@ export default class ChatBot extends Controller {
 
     /*eslint-disable @typescript-eslint/no-empty-function*/
     public onInit(): void {
+        const i18nModel = this.getOwnerComponent()?.getModel("i18n") as ResourceModel;
+        const resourceBundle = i18nModel.getResourceBundle() as ResourceBundle;
+        
         this.getView()?.setModel(new JSONModel([]), "chatHistory");
         this.getView()?.setModel(new JSONModel([]), "resultColumns");
         this.getView()?.setModel(new JSONModel({
@@ -43,20 +52,33 @@ export default class ChatBot extends Controller {
             chatInput: null
         }), "chatModel");
         this.getView()?.setModel(new JSONModel({
-            message: `Hello! I am your assistant for order and customer inquiries. I can help you extract information from the system using natural language.
-
-            I can answer questions such as:
-
-            * "What are the orders for customer X?"
-            * "What products has Juan García purchased?"
-            * "Give me the customers with high risk"
-            * "What are the 10 best-selling products this month?"
-            * "How much has customer 12345 been billed?"
-            * "What orders are there in Madrid?"
-
-            For each question, I will provide the exact SQL/SPARQL query you need to execute in SAP HANA.
-
-            What information would you like to look up?`   
+            message: `${resourceBundle.getText("intro")}`,
+            questionExamples: [
+                {
+                    title: `${resourceBundle.getText("question1")}`,
+                    icon: "sap-icon://sales-order"
+                },
+                {
+                    title: `${resourceBundle.getText("question2")}`,
+                    icon: "sap-icon://product"
+                },
+                {
+                    title: `${resourceBundle.getText("question3")}`,
+                    icon: "sap-icon://alert"
+                },
+                {
+                    title: `${resourceBundle.getText("question4")}`,
+                    icon: "sap-icon://business-objects-experience"
+                },
+                {
+                    title: `${resourceBundle.getText("question5")}`,
+                    icon: "sap-icon://money-bills"
+                },
+                {
+                    title: `${resourceBundle.getText("question6")}`,
+                    icon: "sap-icon://map"
+                },
+            ]
         }), "welcomeMessage");
     }
 
@@ -111,5 +133,21 @@ export default class ChatBot extends Controller {
 
     public hasHistory(chatHistory: string[]) {
         return !!chatHistory;
+    }
+
+    /**
+     * Handler to copy the question into the clipboard
+     * @param oEvent 
+     */
+    public onPressQuestionExample(oEvent: ListBase$ItemPressEvent) {
+        const listItem = oEvent.getParameter("listItem") as StandardListItem;
+        const value = listItem.getTitle();
+
+        navigator.clipboard.writeText(value).then(function () {
+            console.log('Async: Copying to clipboard was successful!');
+            MessageToast.show('Copied to clipboard')
+        }, function (err) {
+            console.error('Async: Could not copy text: ', err);
+        });
     }
 }
