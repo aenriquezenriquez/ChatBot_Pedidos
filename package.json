@@ -35,19 +35,7 @@
 	"private": true,
 	"cds": {
 		"requires": {
-			"triple-rdf-object-store": {
-				"binding": {
-					"type": "cf",
-					"apiEndpoint": "https://api.cf.us10-001.hana.ondemand.com",
-					"org": "DELOITTE CONSULTING, S.L.U._sap-hana-free-33n27aox",
-					"space": "ai_core",
-					"instance": "triple-rdf-object-store",
-					"key": "triple-rdf-object-store-key"
-				},
-				"vcap": {
-					"name": "triple-rdf-object-store"
-				}
-			},
+			"triple-rdf-object-store": {},
 			"destinations": true,
 			"db": {
 				"[local]": {

@@ -11,6 +11,7 @@ modules:
       - name: POC_GraphVisualize-destination
       - name: text-events-ai-core
       - name: POC_GraphVisualize-uaa
+      - name: triple-rdf-object-store
     provides:
       - name: srv-api
         properties:
