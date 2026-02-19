@@ -1,3 +1,4 @@
+import URLListValidator from "sap/base/security/URLListValidator";
 import BusyDialog, { BusyDialog$CloseEvent } from "sap/m/BusyDialog";
 import { Button$PressEvent } from "sap/m/Button";
 import Image from "sap/m/Image";
@@ -20,6 +21,7 @@ export default class MediaUpload extends Controller {
 
     /*eslint-disable @typescript-eslint/no-empty-function*/
     public onInit(): void {
+        URLListValidator.add("blob"); // Override URLListaValidator to accept blobs
         this.fileUploader = this.byId("fileUploader") as FileUploader;
         this.oDataModel = this.getOwnerComponent()?.getModel() as ODataModel;
 
@@ -77,6 +79,7 @@ export default class MediaUpload extends Controller {
         
         const selectedFile = files[0] as File;
         const fileUrl = URL.createObjectURL(selectedFile);
+        URLListValidator.validate(fileUrl);
         this.handlePreview(selectedFile, fileUrl);
     }
 

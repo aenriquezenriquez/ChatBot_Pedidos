@@ -73,7 +73,9 @@
                         title="PDF Preview"
                         source="{fileModel>/file/url}"
                         isTrustedSource="true"
+                        displayType="Auto"
                         visible="{= ${fileModel>/file/type} === 'pdf' }"
+                        height="900px"
                     />
 
                     <VBox 
