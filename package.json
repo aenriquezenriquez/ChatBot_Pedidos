@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "description": "A simple CAP project.",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.992.0",
+    "@aws-sdk/lib-storage": "^3.992.0",
     "@cap-js/hana": "^2",
     "@sap-ai-sdk/orchestration": "^2.6.0",
     "@sap-ai-sdk/prompt-registry": "^2.6.0",
@@ -33,7 +35,12 @@
   "private": true,
   "cds": {
     "requires": {
-      "destinations": true
+      "destinations": true,
+      "db": {
+        "[local]": {
+          "kind": "sqlite"
+        }
+      }
     },
     "auth": {
       "kind": "xsuaa",

@@ -1,0 +1,31 @@
+@server=http://localhost:4004
+@username=alice
+@password=
+
+
+### File
+# @name File_GET
+GET {{server}}/odata/v4/media/File
+Authorization: Basic {{username}}:{{password}}
+
+
+### File
+# @name File_POST
+POST {{server}}/odata/v4/media/File
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "ID": "7338681c-6507-4479-a2f3-d8bf0363dc3a",
+  "mediaType": "image/jpg",
+  "fileName": "Imagen de Prueba"
+}
+
+
+### Upload the file with the entry ID is key name
+PUT {{server}}/odata/v4/media/File(7338681c-6507-4479-a2f3-d8bf0363dc3a)/content
+
+< ../test.jpg
+
+### Downloads the file by file ID
+GET {{server}}/odata/v4/media/File(7338681c-6507-4479-a2f3-d8bf0363dc3a)/content

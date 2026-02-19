@@ -3,129 +3,131 @@ ID: POC_GraphVisualize
 description: A simple CAP project.
 version: 1.0.0
 modules:
-- name: POC_GraphVisualize-srv
-  type: nodejs
-  path: gen/srv
-  requires:
-  - name: hdi-shared-service
-  - name: POC_GraphVisualize-destination
-  - name: text-events-ai-core
-  - name: POC_GraphVisualize-uaa
-  provides:
-  - name: srv-api
-    properties:
-      srv-url: ${default-url}
-  parameters:
-    buildpack: nodejs_buildpack
-    instances: 1
-  build-parameters:
-    builder: npm-ci
-- name: POC_GraphVisualize-app-content
-  type: com.sap.application.content
-  path: .
-  requires:
-  - name: POC_GraphVisualize-repo-host
-    parameters:
-      content-target: true
-  build-parameters:
-    build-result: resources
+  - name: POC_GraphVisualize-srv
+    type: nodejs
+    path: gen/srv
     requires:
-    - artifacts:
-      - chatbot.zip
-      name: chatbot
-      target-path: resources/
-    - artifacts:
-      - graphvisualize.zip
-      name: graphvisualize
-      target-path: resources/
-- name: chatbot
-  type: html5
-  path: app/chatbot
-  build-parameters:
-    build-result: dist
-    builder: custom
-    commands:
-    - npm install
-    - npm run build:cf
-    supported-platforms: []
-- name: poc-graphvisualize-approuter
-  type: approuter.nodejs
-  path: poc-graphvisualize-approuter
-  requires:
-  - name: POC_GraphVisualize-uaa
-  - name: POC_GraphVisualize-destination
-  - name: POC_GraphVisualize-repo-runtime
-  parameters:
-    disk-quota: 256M
-    memory: 256M
-- name: graphvisualize
-  type: html5
-  path: app/graphvisualize
-  build-parameters:
-    build-result: dist
-    builder: custom
-    commands:
-    - npm install
-    - npm run build:cf
-    supported-platforms: []
+      - name: hdi-shared-service
+      - name: POC_GraphVisualize-destination
+      - name: text-events-ai-core
+      - name: POC_GraphVisualize-uaa
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    parameters:
+      buildpack: nodejs_buildpack
+      instances: 1
+    build-parameters:
+      builder: npm-ci
+  - name: POC_GraphVisualize-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: POC_GraphVisualize-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - artifacts:
+            - chatbot.zip
+          name: chatbot
+          target-path: resources/
+        - artifacts:
+            - graphvisualize.zip
+          name: graphvisualize
+          target-path: resources/
+  - name: chatbot
+    type: html5
+    path: app/chatbot
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms:
+        []
+  - name: poc-graphvisualize-approuter
+    type: approuter.nodejs
+    path: poc-graphvisualize-approuter
+    requires:
+      - name: POC_GraphVisualize-uaa
+      - name: POC_GraphVisualize-destination
+      - name: POC_GraphVisualize-repo-runtime
+    parameters:
+      disk-quota: 256M
+      memory: 256M
+  - name: graphvisualize
+    type: html5
+    path: app/graphvisualize
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms:
+        []
 resources:
-- name: text-events-ai-core
-  type: org.cloudfoundry.existing-service
-- name: hdi-shared-service
-  type: org.cloudfoundry.existing-service
-- name: POC_GraphVisualize-uaa
-  type: org.cloudfoundry.managed-service
-  parameters:
-    config:
-      tenant-mode: dedicated
-      xsappname: POC_GraphVisualize
-    path: ./xs-security.json
-    service: xsuaa
-    service-name: POC_GraphVisualize-uaa
-    service-plan: application
-- name: POC_GraphVisualize-repo-runtime
-  type: org.cloudfoundry.managed-service
-  parameters:
-    service: html5-apps-repo
-    service-plan: app-runtime
-- name: POC_GraphVisualize-destination
-  type: org.cloudfoundry.managed-service
-  parameters:
-    config:
-      HTML5Runtime_enabled: false
-      init_data:
-        instance:
-          destinations:
-          - Authentication: NoAuthentication
-            Name: ui5
-            ProxyType: Internet
-            Type: HTTP
-            URL: https://ui5.sap.com
-          - Authentication: NoAuthentication
-            HTML5.DynamicDestination: true
-            HTML5.ForwardAuthToken: true
-            HTML5.Timeout: 300000
-            Name: POC_GraphVisualize-api
-            ProxyType: Internet
-            Type: HTTP
-            URL: ~{srv-api/srv-url}
-          existing_destinations_policy: update
-    service: destination
-    service-plan: lite
-  requires:
-  - name: srv-api
-- name: POC_GraphVisualize-repo-host
-  type: org.cloudfoundry.managed-service
-  parameters:
-    service: html5-apps-repo
-    service-name: POC_GraphVisualize-html5-service
-    service-plan: app-host
+  - name: text-events-ai-core
+    type: org.cloudfoundry.existing-service
+  - name: hdi-shared-service
+    type: org.cloudfoundry.existing-service
+  - name: POC_GraphVisualize-uaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        tenant-mode: dedicated
+        xsappname: POC_GraphVisualize
+      path: ./xs-security.json
+      service: xsuaa
+      service-name: POC_GraphVisualize-uaa
+      service-plan: application
+  - name: POC_GraphVisualize-repo-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime
+  - name: POC_GraphVisualize-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        HTML5Runtime_enabled: false
+        init_data:
+          instance:
+            destinations:
+              - Authentication: NoAuthentication
+                Name: ui5
+                ProxyType: Internet
+                Type: HTTP
+                URL: https://ui5.sap.com
+              - Authentication: NoAuthentication
+                HTML5.DynamicDestination: true
+                HTML5.ForwardAuthToken: true
+                HTML5.Timeout: 300000
+                Name: POC_GraphVisualize-api
+                ProxyType: Internet
+                Type: HTTP
+                URL: ~{srv-api/srv-url}
+            existing_destinations_policy: update
+      service: destination
+      service-plan: lite
+    requires:
+      - name: srv-api
+  - name: POC_GraphVisualize-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-name: POC_GraphVisualize-html5-service
+      service-plan: app-host
 parameters:
   deploy_mode: html5-repo
   enable-parallel-deployments: true
 build-parameters:
   before-all:
-  - builder: custom
-    commands:
-    - npm ci
-    - npx cds build --production
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production

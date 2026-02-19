@@ -1,0 +1,17 @@
+@server=http://localhost:4004
+@username=alice
+@password=
+
+
+### sendMessage
+# @name sendMessage_POST
+POST {{server}}/odata/v4/chat/sendMessage
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "message": {
+    "ts": "2012-02-18T00:00:00.000Z",
+    "content": "content-5887196"
+  }
+}

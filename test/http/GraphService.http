@@ -1,0 +1,144 @@
+@server=http://localhost:4004
+@username=alice
+@password=
+
+
+### Subject
+# @name Subject_GET
+GET {{server}}/odata/v4/graph/Subject
+Authorization: Basic {{username}}:{{password}}
+
+
+### Subject
+# @name Subject_POST
+POST {{server}}/odata/v4/graph/Subject
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "value": "Subject-24141855",
+  "type": "type-24141855",
+  "label": "label-24141855"
+}
+
+
+### Subject
+# @name Subject_PATCH
+PATCH {{server}}/odata/v4/graph/Subject/Subject-24141855
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "value": "Subject-24141855",
+  "type": "type-24141855",
+  "label": "label-24141855"
+}
+
+
+### Subject
+# @name Subject_DELETE
+DELETE {{server}}/odata/v4/graph/Subject/Subject-24141855
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### Object
+# @name Object_GET
+GET {{server}}/odata/v4/graph/Object
+Authorization: Basic {{username}}:{{password}}
+
+
+### Object
+# @name Object_POST
+POST {{server}}/odata/v4/graph/Object
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "value": "Object-14096375",
+  "type": "type-14096375",
+  "label": "label-14096375"
+}
+
+
+### Object
+# @name Object_PATCH
+PATCH {{server}}/odata/v4/graph/Object/Object-14096375
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "value": "Object-14096375",
+  "type": "type-14096375",
+  "label": "label-14096375"
+}
+
+
+### Object
+# @name Object_DELETE
+DELETE {{server}}/odata/v4/graph/Object/Object-14096375
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### Predicate
+# @name Predicate_GET
+GET {{server}}/odata/v4/graph/Predicate
+Authorization: Basic {{username}}:{{password}}
+
+
+### Predicate
+# @name Predicate_POST
+POST {{server}}/odata/v4/graph/Predicate
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "value": "Predicate-4998877",
+  "type": "type-4998877",
+  "label": "label-4998877"
+}
+
+
+### Predicate
+# @name Predicate_PATCH
+PATCH {{server}}/odata/v4/graph/Predicate/Predicate-4998877
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "value": "Predicate-4998877",
+  "type": "type-4998877",
+  "label": "label-4998877"
+}
+
+
+### Predicate
+# @name Predicate_DELETE
+DELETE {{server}}/odata/v4/graph/Predicate/Predicate-4998877
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+
+### searchTriples
+# @name searchTriples_POST
+POST {{server}}/odata/v4/graph/searchTriples
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "query": [
+    "String-15795907"
+  ]
+}
+
+
+### expandNode
+# @name expandNode_POST
+POST {{server}}/odata/v4/graph/expandNode
+Content-Type: application/json
+Authorization: Basic {{username}}:{{password}}
+
+{
+  "uri": "uri-13371782"
+}

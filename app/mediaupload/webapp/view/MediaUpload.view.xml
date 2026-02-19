@@ -1,0 +1,94 @@
+<mvc:View
+    xmlns:f="sap.f"
+    xmlns:unified="sap.ui.unified"
+    controllerName="mediaupload.controller.MediaUpload"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+>
+    <Page
+        id="page"
+        class="sapUiContentPadding"
+    >
+        <headerContent>
+            <Title
+                id="appTitle"
+                text="{i18n>title}"
+                class="sapUiTinyMargin"
+            />
+        </headerContent>
+        <content>
+            <Panel
+                id="appPanel"
+                headerText="Upload Files"
+                backgroundDesign="Solid"
+            >
+                <VBox
+                    id="vBoxFileUploader"
+                    gap="20px"
+                >
+                    <unified:FileUploader
+                        id="fileUploader"
+                        useMultipart="false"
+                        httpRequestMethod="Put"
+                        sendXHR="true"
+                        style="Emphasized"
+                        placeholder="Choose a file to upload to Object Store"
+                        value="{fileModel>/file/fileName}"
+                        change=".onFileUpload"
+                    />
+
+                    <Button
+                        id="uploadBtn"
+                        text="Upload"
+                        enabled="{= !!${fileModel>/file/fileName}}"
+                        press=".onUploadPress"
+                        type="Emphasized"
+                    />
+
+                    <Image
+                        id="imagePreview"
+                        alt="Preview of image"
+                        width="200px"
+                        height="200px"
+                        src="{fileModel>/file/url}"
+                        visible="{= ${fileModel>/file/type} === 'image' }"
+                    >
+                        <detailBox>
+                            <LightBox id="lightBoxPreview">
+                                <imageContent>
+                                    <LightBoxItem
+                                        id="ligthBoxPreviewItem"
+                                        imageSrc="{fileModel>/file/url}"
+                                        title="Image Preview"
+                                        subtitle="{fileModel>/file/fileName}"
+                                        alt="Preview"
+                                    />
+                                </imageContent>
+                            </LightBox>
+                        </detailBox>
+                    </Image>
+
+                    <PDFViewer
+                        id="pdfViewer"
+                        title="PDF Preview"
+                        source="{fileModel>/file/url}"
+                        isTrustedSource="true"
+                        visible="{= ${fileModel>/file/type} === 'pdf' }"
+                    />
+
+                    <VBox 
+                        visible="{= ${fileModel>/file/type} === 'none' }"
+                    >
+                        <items>
+                            <!-- <core:Icon
+                                src="sap-icon://document"
+                                size="4rem"
+                            /> -->
+                            <Text text="No Preview" />
+                        </items>
+                    </VBox>
+                </VBox>
+            </Panel>
+        </content>
+    </Page>
+</mvc:View>

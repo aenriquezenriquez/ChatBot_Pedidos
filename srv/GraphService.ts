@@ -67,11 +67,12 @@ export class GraphService extends cds.ApplicationService {
                 const tx = db.tx(req);
                 const sujetos = `CALL SPARQL_EXECUTE('
                     PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+                    PREFIX pedidos: <http://www.semanticweb.org/lmartinmanguero/ontologies/2025/12/pedidos/>
 
                     SELECT DISTINCT ?SUBJECT
                     FROM <pedidos_rdf>
                     WHERE {
-                        ?SUBJECT rdf:type ?TYPE .
+                        ?SUBJECT pedidos:cif "67486410V" .
                     }
                     LIMIT 100
                     ',

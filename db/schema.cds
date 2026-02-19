@@ -21,3 +21,10 @@ entity Predicate {
     type: String;
     label: String;
 }
+
+@cds.persistence.skip
+entity File : cuid {
+    fileName: String;
+    mediaType: String;
+    content: LargeBinary @Core.MediaType: mediaType;
+}
