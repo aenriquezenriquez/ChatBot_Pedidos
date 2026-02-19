@@ -22,7 +22,6 @@ entity Predicate {
     label: String;
 }
 
-@cds.persistence.skip
 entity File : cuid {
     fileName: String;
     mediaType: String;

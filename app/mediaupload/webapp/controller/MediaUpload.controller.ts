@@ -27,7 +27,8 @@ export default class MediaUpload extends Controller {
             file: {
                 fileName: null,
                 type: null,
-                url: null
+                url: null,
+                realType: null
             }
         }), "fileModel");
 
@@ -70,6 +71,7 @@ export default class MediaUpload extends Controller {
         if (!files?.length) return;
 
         const fileModel = this.getView()?.getModel("fileModel") as JSONModel;
+        fileModel.setProperty("/file/realType", (files[0] as File).type);
         const oldUrl = fileModel.getProperty("/file/url");
         if (oldUrl) URL.revokeObjectURL(oldUrl);
         
@@ -96,8 +98,8 @@ export default class MediaUpload extends Controller {
             const oDataModel = this.oDataModel;
             const oDataListBinding = oDataModel.bindList(`/File`) as ODataListBinding;
             const fileContext = oDataListBinding.create({
-                fileName: fileModel.getProperty("/file/value") || "",
-                mediaType: fileModel.getProperty("/file/type") || ""
+                fileName: fileModel.getProperty("/file/fileName") || "",
+                mediaType: fileModel.getProperty("/file/realType") || ""
             });
 
             await fileContext.created();
