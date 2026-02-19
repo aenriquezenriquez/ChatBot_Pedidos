@@ -38,9 +38,24 @@ modules:
             - graphvisualize.zip
           name: graphvisualize
           target-path: resources/
+        - artifacts:
+            - mediaupload.zip
+          name: mediaupload
+          target-path: resources/
   - name: chatbot
     type: html5
     path: app/chatbot
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms:
+        []
+  - name: mediaupload
+    type: html5
+    path: app/mediaupload
     build-parameters:
       build-result: dist
       builder: custom
@@ -72,6 +87,8 @@ modules:
         []
 resources:
   - name: text-events-ai-core
+    type: org.cloudfoundry.existing-service
+  - name: triple-rdf-object-store
     type: org.cloudfoundry.existing-service
   - name: hdi-shared-service
     type: org.cloudfoundry.existing-service

@@ -9,19 +9,19 @@ import { log } from '@sap/cds';
 
 const LOG = log("Logger");
 
-function _initializeS3Bucket(vcap_services: any) {
+function _initializeS3Bucket(objectStore: any) {
     return new S3Client({
-        region: vcap_services.objectstore[0].credentials.region,
+        region: objectStore.credentials.region,
         credentials: {
-            accessKeyId: vcap_services.objectstore[0].credentials.access_key_id,
-            secretAccessKey: vcap_services.objectstore[0].credentials.secret_access_key
+            accessKeyId: objectStore.credentials.access_key_id,
+            secretAccessKey: objectStore.credentials.secret_access_key
         }
     });
 }
 
-async function _getObjectStream(vcap_services: any, s3: S3Client, objectKey: string) {
+async function _getObjectStream(objectStore: any, s3: S3Client, objectKey: string) {
     const command = new GetObjectCommand({
-        Bucket: vcap_services.objectstore[0].credentials.bucket,
+        Bucket: objectStore.credentials.bucket,
         Key: objectKey
     });
 
@@ -41,18 +41,18 @@ function isJsonParseable(json?: string) {
 
 export class MediaService extends cds.ApplicationService {
     init() {
-        const vcap_services = isJsonParseable(process.env.VCAP_SERVICES);
-        const s3 = _initializeS3Bucket(vcap_services);
+        const objectstore = cds.env.requires["triple-rdf-object-store"];
+        const s3 = _initializeS3Bucket(objectstore);
 
         this.on(['UPDATE'], File, async (req) => {
             const file = await SELECT.one.from(File).where({
                 ID: req.data.ID
             });
-
+            
             const upload = new Upload({
                 client: s3,
                 params: {
-                    Bucket: vcap_services?.objectstore[0].credentials.bucket,
+                    Bucket: objectstore.credentials.bucket,
                     Key: file?.ID,
                     Body: req.data?.content || undefined,
                     ContentType: file?.mediaType || 'image/jpg'
@@ -66,7 +66,7 @@ export class MediaService extends cds.ApplicationService {
             try {
                  if (req.params?.[0]?.ID && req.query?.SELECT?.columns?.[0]?.ref?.[0] === 'content') {
                     const id = req.data.ID;
-                    const stream = await _getObjectStream(vcap_services, s3, id);
+                    const stream = await _getObjectStream(objectstore, s3, id);
 
                     return { value: stream };
                 }
