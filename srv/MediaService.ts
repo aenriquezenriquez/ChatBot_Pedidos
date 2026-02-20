@@ -2,7 +2,8 @@ import cds from '@sap/cds'
 import { File } from '#cds-models/MediaService'
 import {
     S3Client,
-    GetObjectCommand
+    GetObjectCommand,
+    DeleteObjectCommand
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import { log } from '@sap/cds';
@@ -30,15 +31,6 @@ async function _getObjectStream(objectStore: any, s3: S3Client, objectKey: strin
     return response.Body;
 }
 
-function isJsonParseable(json?: string) {
-    try {
-        if (!json) throw new Error();
-        return JSON.parse(json);
-    } catch (error) {
-        return null;
-    }
-}
-
 export class MediaService extends cds.ApplicationService {
     init() {
         const objectstore = cds.env.requires["triple-rdf-object-store"];
@@ -48,7 +40,7 @@ export class MediaService extends cds.ApplicationService {
             const file = await SELECT.one.from(File).where({
                 ID: req.data.ID
             });
-            
+
             const upload = new Upload({
                 client: s3,
                 params: {
@@ -64,7 +56,7 @@ export class MediaService extends cds.ApplicationService {
 
         this.on('READ', 'File', async (req, next) => {
             try {
-                 if (req.params?.[0]?.ID && req.query?.SELECT?.columns?.[0]?.ref?.[0] === 'content') {
+                if (req.params?.[0]?.ID && req.query?.SELECT?.columns?.[0]?.ref?.[0] === 'content') {
                     const id = req.data.ID;
                     const stream = await _getObjectStream(objectstore, s3, id);
 
@@ -75,6 +67,22 @@ export class MediaService extends cds.ApplicationService {
             } catch (error) {
                 LOG.error(error);
             }
+        });
+
+        this.on('DELETE', 'File', async (req, next) => {
+            const id = req.data.ID;
+
+            try {
+                await s3.send(new DeleteObjectCommand({
+                    Bucket: objectstore.credentials.bucket,
+                    Key: id
+                }));
+                LOG.info("Item deleted correctly in S3");
+            } catch (err) {
+                req.error(500, "Error deleting from S3");
+            }
+
+            return next();
         });
 
         return super.init();

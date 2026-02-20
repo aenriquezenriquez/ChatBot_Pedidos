@@ -1,12 +1,14 @@
 import URLListValidator from "sap/base/security/URLListValidator";
 import BusyDialog, { BusyDialog$CloseEvent } from "sap/m/BusyDialog";
-import { Button$PressEvent } from "sap/m/Button";
+import Button, { Button$PressEvent } from "sap/m/Button";
 import Image from "sap/m/Image";
 import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
+import Table from "sap/m/Table";
 import Controller from "sap/ui/core/mvc/Controller";
 import Filter from "sap/ui/model/Filter";
 import JSONModel from "sap/ui/model/json/JSONModel";
+import Context from "sap/ui/model/odata/v4/Context";
 import ODataListBinding from "sap/ui/model/odata/v4/ODataListBinding";
 import ODataModel from "sap/ui/model/odata/v4/ODataModel";
 import FileUploader, { FileUploader$ChangeEvent, FileUploader$UploadCompleteEvent } from "sap/ui/unified/FileUploader";
@@ -60,6 +62,7 @@ export default class MediaUpload extends Controller {
         if (this.busyDialog) this.busyDialog.close();
 
         MessageBox.success("Upload completed correctly");
+        this.oDataModel.refresh();
     }
 
     /**
@@ -131,17 +134,40 @@ export default class MediaUpload extends Controller {
         if (type.startsWith("image/")) {
             fileModel.setProperty("/file/type", "image");
             fileModel.setProperty("/file/url", url);
-        }
-
-        else if (type === "application/pdf") {
+        } else if (type === "application/pdf") {
             fileModel.setProperty("/file/type", "pdf");
             fileModel.setProperty("/file/url", url);
-        }
-
-        else {
+        } else {
             fileModel.setProperty("/file/type", "none");
             fileModel.setProperty("/file/url", null);
         }
+    }
+
+    public async onDelete(oEvent: Button$PressEvent) {
+        this.getView()?.setBusy(true);
+        try {
+            const table = this.byId("uploadedFilesTable") as Table;
+    
+            const selectedItems = table.getSelectedContexts() as Context[];
+            const promises = [];
+            for (const item of selectedItems) {
+                promises.push(item.delete());
+            }
+    
+            const response = await Promise.allSettled(promises);
+            MessageToast.show("File deleted correctly in Object Store");
+        } catch (error: any) {
+            console.error(error);
+            MessageBox.error(error.toString());
+        } finally {
+            this.getView()?.setBusy(false);
+        }
+    }
+
+    public onSelectionChange(oEvent: any) {
+        const selectedItems = oEvent.getSource().getSelectedItems();
+        const deleteBtn = this.byId("deleteBtn") as Button;
+        deleteBtn.setEnabled(selectedItems.length > 0);
     }
 
 }

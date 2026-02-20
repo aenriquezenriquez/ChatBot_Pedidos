@@ -1,5 +1,5 @@
 namespace graphs.genai;
-using { cuid } from '@sap/cds/common';
+using { cuid, managed } from '@sap/cds/common';
 
 @cds.persistence.skip
 entity Subject {
@@ -22,7 +22,7 @@ entity Predicate {
     label: String;
 }
 
-entity File : cuid {
+entity File : cuid, managed {
     fileName: String;
     mediaType: String;
     content: LargeBinary @Core.MediaType: mediaType;
