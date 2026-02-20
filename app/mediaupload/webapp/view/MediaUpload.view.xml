@@ -7,7 +7,6 @@
 >
     <Page
         id="page"
-        class="sapUiContentPadding"
     >
         <headerContent>
             <Title
@@ -17,154 +16,175 @@
             />
         </headerContent>
         <content>
-            <VBox 
-                id="vBoxApp"
-                gap="20px"
+            <IconTabBar
+                id="iconTabBarId"
+                enableTabReordering="true"
+                applyContentPadding="true"
             >
                 <items>
-                    <Panel
-                        id="appPanel"
-                        headerText="Upload Files"
-                        backgroundDesign="Solid"
+                    <IconTabFilter
+                        id="uploadTab"
+                        key="upload"
+                        text="Upload File"
+                        icon="sap-icon://upload"
+                        design="Horizontal"
                     >
-                        <VBox
-                            id="vBoxFileUploader"
-                            gap="20px"
+                        <Panel
+                            id="appPanel"
+                            headerText="Upload Files"
+                            backgroundDesign="Solid"
                         >
-                            <unified:FileUploader
-                                id="fileUploader"
-                                useMultipart="false"
-                                httpRequestMethod="Put"
-                                sendXHR="true"
-                                style="Emphasized"
-                                placeholder="Choose a file to upload to Object Store"
-                                value="{fileModel>/file/fileName}"
-                                change=".onFileUpload"
-                            />
-
-                            <Button
-                                id="uploadBtn"
-                                text="Upload"
-                                enabled="{= !!${fileModel>/file/fileName}}"
-                                press=".onUploadPress"
-                                type="Emphasized"
-                            />
-
-                            <Image
-                                id="imagePreview"
-                                alt="Preview of image"
-                                width="200px"
-                                height="200px"
-                                src="{fileModel>/file/url}"
-                                visible="{= ${fileModel>/file/type} === 'image' }"
+                            <VBox
+                                id="vBoxFileUploader"
+                                gap="20px"
                             >
-                                <detailBox>
-                                    <LightBox id="lightBoxPreview">
-                                        <imageContent>
-                                            <LightBoxItem
-                                                id="ligthBoxPreviewItem"
-                                                imageSrc="{fileModel>/file/url}"
-                                                title="Image Preview"
-                                                subtitle="{fileModel>/file/fileName}"
-                                                alt="Preview"
-                                            />
-                                        </imageContent>
-                                    </LightBox>
-                                </detailBox>
-                            </Image>
+                                <unified:FileUploader
+                                    id="fileUploader"
+                                    useMultipart="false"
+                                    httpRequestMethod="Put"
+                                    sendXHR="true"
+                                    style="Emphasized"
+                                    placeholder="Choose a file to upload to Object Store"
+                                    value="{fileModel>/file/fileName}"
+                                    change=".onFileUpload"
+                                />
 
-                            <PDFViewer
-                                id="pdfViewer"
-                                title="PDF Preview"
-                                source="{fileModel>/file/url}"
-                                isTrustedSource="true"
-                                displayType="Auto"
-                                visible="{= ${fileModel>/file/type} === 'pdf' }"
-                                height="900px"
-                            />
+                                <Button
+                                    id="uploadBtn"
+                                    text="Upload"
+                                    enabled="{= !!${fileModel>/file/fileName}}"
+                                    press=".onUploadPress"
+                                    type="Emphasized"
+                                />
 
-                            <VBox 
-                                id="noPreviewVBox"
-                                visible="{= ${fileModel>/file/type} === 'none' }"
-                            >
-                                <items>
-                                    <!-- <core:Icon
+                                <Image
+                                    id="imagePreview"
+                                    alt="Preview of image"
+                                    width="200px"
+                                    height="200px"
+                                    src="{fileModel>/file/url}"
+                                    visible="{= ${fileModel>/file/type} === 'image' }"
+                                >
+                                    <detailBox>
+                                        <LightBox id="lightBoxPreview">
+                                            <imageContent>
+                                                <LightBoxItem
+                                                    id="ligthBoxPreviewItem"
+                                                    imageSrc="{fileModel>/file/url}"
+                                                    title="Image Preview"
+                                                    subtitle="{fileModel>/file/fileName}"
+                                                    alt="Preview"
+                                                />
+                                            </imageContent>
+                                        </LightBox>
+                                    </detailBox>
+                                </Image>
+
+                                <PDFViewer
+                                    id="pdfViewer"
+                                    title="PDF Preview"
+                                    source="{fileModel>/file/url}"
+                                    isTrustedSource="true"
+                                    displayType="Auto"
+                                    visible="{= ${fileModel>/file/type} === 'pdf' }"
+                                    height="900px"
+                                />
+
+                                <VBox
+                                    id="noPreviewVBox"
+                                    visible="{= ${fileModel>/file/type} === 'none' }"
+                                >
+                                    <items>
+                                        <!-- <core:Icon
                                         src="sap-icon://document"
                                         size="4rem"
                                     /> -->
-                                    <Text id="noPreviewText" text="No Preview" />
-                                </items>
+                                        <Text
+                                            id="noPreviewText"
+                                            text="No Preview"
+                                        />
+                                    </items>
+                                </VBox>
                             </VBox>
-                        </VBox>
-                    </Panel>
+                        </Panel>
+                    </IconTabFilter>
 
-                    <Panel 
-                        id="panelList"
+                    <IconTabFilter
+                        id="listTab"
+                        key="filesList"
+                        icon="sap-icon://table-view"
+                        count="{
+                            path: '/File/$count'
+                        }"
+                        text="Files"
+                        design="Horizontal"
                     >
-                        <content>
-                            <Table 
-                                id="uploadedFilesTable"
-                                items="{/File}"
-                                mode="MultiSelect"
-                                selectionChange=".onSelectionChange"
-                            >
-                                <headerToolbar>
-                                    <OverflowToolbar >
-                                        <content>
-                                            <Title text="Uploaded Items" />
-                                            <ToolbarSpacer />
-                                            <Button 
-                                                id="deleteBtn"
-                                                enabled="false"
-                                                text="Delete"
-                                                type="Reject" 
-                                                press=".onDelete"
-                                            />
-                                        </content>
-                                    </OverflowToolbar>
-                                </headerToolbar>
-                                <columns>
-                                    <Column >
-                                        <Label text="File Name"/>
-                                    </Column>
+                        <Panel id="panelList">
+                            <content>
+                                <Table
+                                    id="uploadedFilesTable"
+                                    items="{/File}"
+                                    mode="MultiSelect"
+                                    selectionChange=".onSelectionChange"
+                                >
+                                    <headerToolbar>
+                                        <OverflowToolbar>
+                                            <content>
+                                                <Title text="Uploaded Items" />
+                                                <ToolbarSpacer />
+                                                <Button
+                                                    id="deleteBtn"
+                                                    enabled="false"
+                                                    text="Delete"
+                                                    type="Reject"
+                                                    press=".onDelete"
+                                                />
+                                            </content>
+                                        </OverflowToolbar>
+                                    </headerToolbar>
+                                    <columns>
+                                        <Column>
+                                            <Label text="File Name" />
+                                        </Column>
 
-                                    <Column >
-                                        <Label text="Media Type"/>
-                                    </Column>
+                                        <Column>
+                                            <Label text="Media Type" />
+                                        </Column>
 
-                                    <Column >
-                                        <Label text="Created At"/>
-                                    </Column>
+                                        <Column>
+                                            <Label text="Created At" />
+                                        </Column>
 
-                                    <Column >
-                                        <Label text="Created By"/>
-                                    </Column>
+                                        <Column>
+                                            <Label text="Created By" />
+                                        </Column>
 
-                                    <Column >
-                                        <Label text="Modified At"/>
-                                    </Column>
+                                        <Column>
+                                            <Label text="Modified At" />
+                                        </Column>
 
-                                    <Column >
-                                        <Label text="Modified By"/>
-                                    </Column>
-                                </columns>
-                                <items>
-                                    <ColumnListItem >
-                                        <cells>
-                                            <Text text="{fileName}"/>
-                                            <Text text="{mediaType}"/>
-                                            <Text text="{createdAt}"/>
-                                            <Text text="{createdBy}"/>
-                                            <Text text="{modifiedAt}"/>
-                                            <Text text="{modifiedBy}"/>
-                                        </cells>
-                                    </ColumnListItem>
-                                </items>
-                            </Table>
-                        </content>
-                    </Panel>
+                                        <Column>
+                                            <Label text="Modified By" />
+                                        </Column>
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem>
+                                            <cells>
+                                                <Text text="{fileName}" />
+                                                <Text text="{mediaType}" />
+                                                <Text text="{createdAt}" />
+                                                <Text text="{createdBy}" />
+                                                <Text text="{modifiedAt}" />
+                                                <Text text="{modifiedBy}" />
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </content>
+                        </Panel>
+                    </IconTabFilter>
                 </items>
-            </VBox>
+            </IconTabBar>
         </content>
     </Page>
 </mvc:View>
