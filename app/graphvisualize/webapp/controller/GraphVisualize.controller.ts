@@ -1,5 +1,3 @@
-import Input from "sap/m/Input";
-import { InputBase$ChangeEvent } from "sap/m/InputBase";
 import MessageBox from "sap/m/MessageBox";
 import MessageToast from "sap/m/MessageToast";
 import { Node$PressEvent } from "sap/suite/ui/commons/networkgraph/Node";
@@ -25,6 +23,7 @@ interface TripleObject {
  */
 export default class GraphVisualize extends Controller {
     private oDataModel: ODataModel;
+    private expandedNodes: string[] = [];
 
     /*eslint-disable @typescript-eslint/no-empty-function*/
     public onInit(): void {
@@ -54,14 +53,6 @@ export default class GraphVisualize extends Controller {
             const filterModel = view?.getModel("filterModel") as JSONModel;
             const oDataContextBinding = this.oDataModel.bindContext('/expandNode(...)');
             const subject = filterModel.getProperty("/subject");
-            // const object = filterModel.getProperty("/object");
-            // const predicate = filterModel.getProperty("/predicate");
-
-            // if (!subject || !object || !predicate) {
-            //     return MessageToast.show("Please, select all filters");
-            // }
-
-            // const aParameters = [subject, predicate, object];
 
             oDataContextBinding.setParameter("uri", subject);
 
@@ -177,11 +168,18 @@ export default class GraphVisualize extends Controller {
             const graphModel = view?.getModel("graphModel") as JSONModel;
             const node = oEvent.getSource();
             const selectedUri = node.getKey();
+
+            if (this.expandedNodes.includes(selectedUri)) {
+                return;    
+            }
+            
             const oDataContextBinding = this.oDataModel.bindContext('/expandNode(...)');
             oDataContextBinding.setParameter("uri", selectedUri);
             await oDataContextBinding.invoke();
             const sparqlResponse = oDataContextBinding.getBoundContext().getObject();
             if (!sparqlResponse) return;
+
+            this.expandedNodes.push(selectedUri);
 
             console.log({ sparqlResponse });
             const transformedResponse = this._buildGraphModel(sparqlResponse);
